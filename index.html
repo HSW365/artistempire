@@ -658,7 +658,7 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}html.hsw-owner [data-
  <div class="btog">
  <span class="blbl on" id="ml">Monthly</span>
  <button class="tsw" id="billsw" onclick="toggleBill()"><div class="tknob"></div></button>
- <span class="blbl" id="al">Annual <span class="spill">Save 23%</span></span>
+ <span class="blbl" id="al">Annual <span class="spill">Save 17%</span></span>
  </div>
  <div class="pgrid" id="pgrid"></div>
  <p class="pnote">Cancel anytime · No hidden fees · Secured by Stripe · Contact: hsw365media@gmail.com</p>
@@ -694,11 +694,11 @@ html:not(.hsw-owner) [data-hsw-vip]{display:none!important}html.hsw-owner [data-
 // VIP EMAIL 
 var VIP_EMAIL = 'hsw365media@gmail.com';
 
-// STRIPE LINKS 
+// STRIPE LINKS (m: monthly, a: yearly). Each must charge the price shown in PLANS.
 var STRIPE = {
- fan: 'https://buy.stripe.com/4gM8wPcdx6kmaICfkf3VC00',
- artist: 'https://buy.stripe.com/bJe14n5P9aAC4ke6NJ3VC01',
- empire: 'https://buy.stripe.com/4gM14n3H1fUW1821tp3VC02'
+ fan: {m:'https://buy.stripe.com/7sY6oHdhB7oqg2W3Bx3VC0u',a:'https://buy.stripe.com/cNi5kDcdxcIK1820pl3VC0x'},
+ artist: {m:'https://buy.stripe.com/cNibJ1elFbEGg2W0pl3VC0v',a:'https://buy.stripe.com/4gM00jgtNeQS03Y3Bx3VC0y'},
+ empire: {m:'https://buy.stripe.com/5kQ3cv6Td7oqg2W3Bx3VC0w',a:'https://buy.stripe.com/6oU8wP7Xh9wyeYS2xt3VC0z'}
 };
 
 // VIEWS 
@@ -794,9 +794,9 @@ var REGIONS=[{n:'United States',p:38},{n:'United Kingdom',p:14},{n:'Canada',p:11
 var CHATAUTO=['','HOODSTAR365 run this!!','Empire season ','drop the album NOW','goat behavior fr','first time here already fan','this platform different','','W artist W platform','LETS GOOOOO','indie artists deserve this','real freedom here '];
 var CHATCOLS=['#f5a623','#ff3355','#1a8fff','#22c55e','#a855f7','#ffcc44','#ec4899'];
 var PLANS=[
- {id:'fan',ico:'',n:'Fan',tl:'Stream and discover',prices:{m:10,a:7.99},pop:false,feats:['Stream all music','Discover indie artists worldwide','Follow & support artists','480p video quality','Live concert access','Fan profile & badges','Direct fan-to-artist tips'],cta:'Join as Fan'},
- {id:'artist',ico:'',n:'Artist',tl:'Build your career',prices:{m:15,a:11.99},pop:true,feats:['Everything in Fan','Upload & release music globally','Creator Studio & analytics','Remix Studio full access','Beat store selling tools','Fan DMs & booking','Royalty tracking dashboard','Distribution to all platforms'],cta:'Go Artist'},
- {id:'empire',ico:'',n:'Empire',tl:'Total ownership',prices:{m:20,a:15.99},pop:false,feats:['Everything in Artist','AI Animation Studio full access','Label management tools','AI mastering & mixing','Sync licensing tools','Priority support & promo','Full business analytics','Monetize every asset','Unlimited releases & uploads'],cta:'Build Your Empire'},
+ {id:'fan',ico:'',n:'Fan',tl:'Stream and discover',prices:{m:9.99,a:8.25,y:99},pop:false,feats:['Stream all music','Discover indie artists worldwide','Follow & support artists','480p video quality','Live concert access','Fan profile & badges','Direct fan-to-artist tips'],cta:'Join as Fan'},
+ {id:'artist',ico:'',n:'Artist',tl:'Build your career',prices:{m:12.99,a:10.75,y:129},pop:true,feats:['Everything in Fan','Upload & release music globally','Creator Studio & analytics','Remix Studio full access','Beat store selling tools','Fan DMs & booking','Royalty tracking dashboard','Distribution to all platforms'],cta:'Go Artist'},
+ {id:'empire',ico:'',n:'Empire',tl:'Total ownership',prices:{m:19.99,a:16.58,y:199},pop:false,feats:['Everything in Artist','AI Animation Studio full access','Label management tools','AI mastering & mixing','Sync licensing tools','Priority support & promo','Full business analytics','Monetize every asset','Unlimited releases & uploads'],cta:'Build Your Empire'},
 ];
 
 // BUILD ROWS 
@@ -878,8 +878,8 @@ function buildPlans(){
  fill('pgrid',PLANS.map(function(p){
  var price=annualB?p.prices.a:p.prices.m;
  var isSel=selP===p.id;
- var stripeLink=p.id==='fan'?STRIPE.fan:p.id==='artist'?STRIPE.artist:STRIPE.empire;
- return'<div class="pcard'+(isSel?' sel':'')+'" onclick="selectPlan(\''+p.id+'\')">'+(p.pop?'<div class="ppop">Most Popular</div>':'')+'<div class="pico">'+p.ico+'</div><div class="pname">'+p.n+'</div><div class="ptagline">'+p.tl+'</div><div class="pprice">'+(price===0?'Free':'$'+price)+'<sub>'+(price>0?'/mo':'')+'</sub></div><div class="pbill">'+(annualB&&price>0?'Billed $'+(price*12).toFixed(0)+'/year':' ')+'</div><div class="pfeats">'+p.feats.map(function(f){return'<div class="pfeat"><span class="fchk"></span>'+f+'</div>';}).join('')+'</div><button class="pcta '+(isSel?'gold':'ghost')+'" onclick="event.stopPropagation();checkout(\''+stripeLink+'\',\''+p.n+'\',\''+price+'\')">'+p.cta+'</button></div>';
+ var stripeLink=STRIPE[p.id][annualB?'a':'m'];
+ return'<div class="pcard'+(isSel?' sel':'')+'" onclick="selectPlan(\''+p.id+'\')">'+(p.pop?'<div class="ppop">Most Popular</div>':'')+'<div class="pico">'+p.ico+'</div><div class="pname">'+p.n+'</div><div class="ptagline">'+p.tl+'</div><div class="pprice">'+(price===0?'Free':'$'+price)+'<sub>'+(price>0?'/mo':'')+'</sub></div><div class="pbill">'+(annualB&&price>0?'Billed $'+p.prices.y+'/year':' ')+'</div><div class="pfeats">'+p.feats.map(function(f){return'<div class="pfeat"><span class="fchk"></span>'+f+'</div>';}).join('')+'</div><button class="pcta '+(isSel?'gold':'ghost')+'" onclick="event.stopPropagation();checkout(\''+stripeLink+'\',\''+p.n+'\',\''+price+'\')">'+p.cta+'</button></div>';
  }).join(''));
 }
 function selectPlan(id){selP=id;buildPlans();}
